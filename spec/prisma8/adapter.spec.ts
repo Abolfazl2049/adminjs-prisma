@@ -1,4 +1,5 @@
 import { jest } from '@jest/globals';
+import { orm } from '@prisma/orm-family-sql/orm-client';
 
 import { createPrisma8Adapter } from '../../src/prisma8/index.js';
 import type {
@@ -89,6 +90,30 @@ describe('Prisma 8 AdminJS adapter', () => {
     expect(database.resources()).toHaveLength(1);
     expect(resource.databaseType()).toBe('mysql');
     expect(record.id()).toBe(rows[0].id);
+  });
+
+  it('rebuilds model accessors when the client ORM proxy was cloned', () => {
+    const contract = makeContract('postgres');
+    const runtime = {};
+    const context = {
+      contract,
+      aggregateDescriptors: new Map(),
+      collectionMethods: [],
+    };
+    const client = {
+      orm: orm({ runtime, context } as any),
+      runtime: () => runtime,
+      context,
+    } as Prisma8Client;
+    const clonedClient = {
+      ...client,
+      orm: {},
+      context: structuredClone(context),
+    };
+    const adapter = createPrisma8Adapter(contract);
+    const database = new adapter.Database({ client: clonedClient });
+
+    expect(database.resources()).toHaveLength(1);
   });
 
   it('rejects Prisma 8 providers outside the initial support scope', () => {

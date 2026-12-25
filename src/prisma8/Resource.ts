@@ -2,6 +2,7 @@
 /* eslint-disable class-methods-use-this */
 /* eslint-disable no-param-reassign */
 import { BaseRecord, BaseResource, Filter, flat } from 'adminjs';
+import { orm } from '@prisma/orm-family-sql/orm-client';
 
 import { Prisma8Property } from './Property.js';
 import type { Prisma8Client, Prisma8Contract, Prisma8Model } from './types.js';
@@ -40,9 +41,19 @@ const parseValue = (property: Prisma8Property, value: any): any => {
 };
 
 const resolveCollection = (client: Prisma8Client, model: Prisma8Model): any => {
-  const namespaceCollection = client.orm[model.namespace]?.[model.name];
-  const directCollection = client.orm[model.name];
-  const collection = namespaceCollection ?? directCollection;
+  const findCollection = (ormClient: any) => (
+    ormClient?.[model.namespace]?.[model.name]
+      ?? ormClient?.[model.name]
+  );
+
+  let collection = findCollection(client.orm);
+
+  if (!collection && typeof client.runtime === 'function' && client.context) {
+    collection = findCollection(orm({
+      runtime: client.runtime(),
+      context: client.context,
+    }));
+  }
 
   if (!collection) {
     throw new Error(`Prisma 8 client does not expose model "${model.name}"`);
@@ -78,7 +89,8 @@ export class Prisma8Resource extends BaseResource {
 
     this.propertiesObject = Object.entries(this.model.fields).reduce(
       (properties, [name, field]) => {
-        if (!['scalar', 'enum'].includes(field.type.kind)) return properties;
+        const kind = typeof field.type === 'string' ? field.kind : field.type.kind;
+        if (!['scalar', 'enum'].includes(kind)) return properties;
 
         properties[name] = new Prisma8Property(
           name,

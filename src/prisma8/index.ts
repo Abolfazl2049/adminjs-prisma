@@ -45,9 +45,15 @@ export const createPrisma8Adapter = (
     }
   }
 
+  class BoundResource extends Prisma8Resource {
+    constructor(args: { client: Prisma8Client; model: Prisma8Model }) {
+      super({ ...args, contract });
+    }
+  }
+
   return {
     Database: BoundDatabase,
-    Resource: Prisma8Resource,
+    Resource: BoundResource,
     getModelByName: (name: string, namespace?: string) => getPrisma8ModelByName(contract, name, namespace),
   };
 };
