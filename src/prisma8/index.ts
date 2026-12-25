@@ -48,8 +48,7 @@ export const createPrisma8Adapter = (
   return {
     Database: BoundDatabase,
     Resource: Prisma8Resource,
-    getModelByName: (name: string, namespace?: string) =>
-      getPrisma8ModelByName(contract, name, namespace),
+    getModelByName: (name: string, namespace?: string) => getPrisma8ModelByName(contract, name, namespace),
   };
 };
 

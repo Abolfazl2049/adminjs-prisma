@@ -11,8 +11,7 @@ const getPropertyType = (field: Prisma8FieldDefinition): PropertyType => {
   if (codecId.includes('bool')) return 'boolean';
   if (codecId.includes('json')) return 'mixed';
   if (codecId.includes('date')) return 'date';
-  if (codecId.includes('timestamp') || codecId.includes('datetime'))
-    return 'datetime';
+  if (codecId.includes('timestamp') || codecId.includes('datetime')) return 'datetime';
   if (/(int|float|double|decimal|numeric|real)/.test(codecId)) return 'number';
 
   return 'string';

@@ -91,9 +91,7 @@ export class Prisma8Resource extends BaseResource {
       {} as Record<string, Prisma8Property>,
     );
 
-    const idProperties = this.properties().filter((property) =>
-      property.isId(),
-    );
+    const idProperties = this.properties().filter((property) => property.isId());
     if (idProperties.length !== 1) {
       throw new Error(
         `Prisma 8 model "${this.model.name}" must have one primary-key field for AdminJS`,
@@ -151,9 +149,7 @@ export class Prisma8Resource extends BaseResource {
     }
 
     const results = await query.offset(offset).limit(limit).all();
-    return results.map((result: Record<string, any>) =>
-      this.build(this.prepareReturnValues(result)),
-    );
+    return results.map((result: Record<string, any>) => this.build(this.prepareReturnValues(result)));
   }
 
   public async findOne(id: string | number): Promise<BaseRecord | null> {
@@ -172,14 +168,10 @@ export class Prisma8Resource extends BaseResource {
 
     const idProperty = this.idProperty.name();
     const results = await this.manager
-      .where((fields: any) =>
-        fields[idProperty].in(ids.map((id) => parseValue(this.idProperty, id))),
-      )
+      .where((fields: any) => fields[idProperty].in(ids.map((id) => parseValue(this.idProperty, id))))
       .all();
 
-    return results.map((result: Record<string, any>) =>
-      this.build(this.prepareReturnValues(result)),
-    );
+    return results.map((result: Record<string, any>) => this.build(this.prepareReturnValues(result)));
   }
 
   public async create(
@@ -221,33 +213,28 @@ export class Prisma8Resource extends BaseResource {
 
       const filterValue = (item as { value?: any }).value;
       if (
-        filterValue === undefined ||
-        filterValue === null ||
-        filterValue === ''
-      )
-        return query;
+        filterValue === undefined
+        || filterValue === null
+        || filterValue === ''
+      ) return query;
 
       if (
-        ['date', 'datetime'].includes(property.type()) &&
-        typeof filterValue === 'object'
+        ['date', 'datetime'].includes(property.type())
+        && typeof filterValue === 'object'
       ) {
         if (filterValue.from) {
-          query = query.where((fields: any) =>
-            fields[name].gte(parseValue(property, filterValue.from)),
-          );
+          query = query.where((fields: any) => fields[name].gte(parseValue(property, filterValue.from)));
         }
         if (filterValue.to) {
-          query = query.where((fields: any) =>
-            fields[name].lte(parseValue(property, filterValue.to)),
-          );
+          query = query.where((fields: any) => fields[name].lte(parseValue(property, filterValue.to)));
         }
         return query;
       }
 
       if (
-        typeof filterValue !== 'string' ||
-        property.isEnum() ||
-        property.type() !== 'string'
+        typeof filterValue !== 'string'
+        || property.isEnum()
+        || property.type() !== 'string'
       ) {
         return query.where({ [name]: parseValue(property, filterValue) });
       }
@@ -264,10 +251,9 @@ export class Prisma8Resource extends BaseResource {
         const value = flat.get(params, property.name());
         if (value === undefined) return prepared;
 
-        prepared[property.name()] =
-          property.isArray() && Array.isArray(value)
-            ? value.map((item) => parseValue(property, item))
-            : parseValue(property, value);
+        prepared[property.name()] = property.isArray() && Array.isArray(value)
+          ? value.map((item) => parseValue(property, item))
+          : parseValue(property, value);
         return prepared;
       },
       {} as Record<string, any>,
