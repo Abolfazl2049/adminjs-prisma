@@ -16,6 +16,11 @@
       "import": "./lib/index.js",
       "types": "./lib/index.d.ts",
       "require": "./lib/index.js"
+    },
+    "./prisma8": {
+      "import": "./lib/prisma8/index.js",
+      "types": "./lib/prisma8/index.d.ts",
+      "require": "./lib/prisma8/index.js"
     }
   },
   "scripts": {
@@ -46,7 +51,6 @@
   "prisma": {
     "schema": "spec/prisma/schema.prisma"
   },
-  "optionalDependencies": {},
   "devDependencies": {
     "@commitlint/cli": "^17.4.4",
     "@commitlint/config-conventional": "^17.4.4",
