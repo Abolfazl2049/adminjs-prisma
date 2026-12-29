@@ -158,7 +158,6 @@ dist
 
 types
 build
-lib
 .yarn
 .adminjs
 /spec/prisma/migrations
